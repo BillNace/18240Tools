@@ -17,6 +17,8 @@
  * 17 Oct 2010: Updated to use enums instead of define's (iclanton)
  * 9  Mar 2019: Changed to fit RISC240 spec (pbannai)
  * 23 Apr 2019: Fixed shift to implement barrel shifting (pbannai)
+ * 15 Dec 2026: Fixed shifting to shift only by 4 bits as described in the ISA (vmani)
+ * 15 Dec 2026: Fixed signed overflow on F_A_PLUS_2 (vmani)
 */
 
 `include "constants.sv"
@@ -62,7 +64,7 @@ module alu (
          end
          F_A_PLUS_2 : begin
             {C, out} = inA + 2;                       // A+1 
-            V = (inA[15] & ~out[15]);
+            V = (~inA[15] & out[15]);
          end
          F_A_LT_B: begin                              // A < B
             if (inA[15] == inB[15]) 
@@ -85,13 +87,13 @@ module alu (
             out = inA ^ inB;                          // A xor B
          end
          F_A_SHL : begin
-            out = inA << inB;
+            out = inA << inB[3:0];
          end
          F_A_LSHR : begin
-            out = inA >> inB;
+            out = inA >> inB[3:0];
          end
          F_A_ASHR : begin
-            out = $signed(inA) >>> inB;
+            out = $signed(inA) >>> inB[3:0];
 	 end
          default: out = inA;	
       endcase
